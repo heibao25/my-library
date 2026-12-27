@@ -1,71 +1,79 @@
 # my-library
 
-## I. 專題簡介
-依據題目要求，此系統使用 Python 實作，提供基本的圖書館管理功能，包含書籍的新增、刪除、修改、查詢以及管理者登入功能，並採用 JSON 檔案來儲存和讀取書籍資料。
-
-## II. 功能和檔案說明
-
-```=
-├─ my-library
-│ ├─ portal.py       # 主程式，作為系統入口並具備功能選單
-│ ├─ admin.py        # 提供管理者帳號與密碼驗證相關功能
-│ ├─ books.py        # 定義書籍物件
-│ ├─ funs.py         # 實現書籍管理功能（新增、刪除、修改（借還書）和查詢等等）
-│ └─ library.json    # 儲存圖書館書籍資料
+```text
+【基本功能選單】
+列出所有書籍:[1], 依類別查詢書籍:[2], 依書號查詢書籍:[3]
+【進階功能選單】
+新增書籍:[4], 刪除書籍:[5], 修改書籍:[6]
+【其它功能選單】
+登出:[0]
+----------------
+請選擇功能? 3
+----------------
+請輸入想查詢的書號: 40157
+----------------
+書號為 40157 的館藏書資訊: 
+* 書名: 小王子, 書類型: 文學小說, 書語言: zh, 書狀態: 在館藏, 借書日期: , 還書日期: 
 ```
 
-### i. `portal.py`
+## I. 專題簡介
 
-作為系統的入口，以顯示主選單，並根據使用者輸入導向相應功能模組。
+使用 Python 實作圖書館管理系統，提供書籍的新增、刪除、修改、查詢以及管理者登入功能，並採用 JSON 檔案來儲存和讀取書籍資料。
 
-#### # 主要功能：
+## II. 使用技術
 
-* 主功能選單。
+* Python 3：只使用標準函式庫，不需安裝其他套件。
+* `json`：讀取與寫入書籍資料。
+* `random`：隨機產生書號。
+* `datetime`：產生借書日期與還書日期。
 
-### ii. `admin.py`
+## III. 功能說明
 
-定義 Admin 類別，並提供登入和忘記密碼功能。
+### i. 功能總覽
 
-#### # 主要功能：
+| 功能 | 說明 | 對應方法 |
+|---|---|---|
+| 登入 | 驗證帳號與密碼，最多可嘗試 3 次 | `Admin.login()` |
+| 忘記密碼 | 輸入學號進行身分驗證，通過後顯示密碼 | `Admin.query_pwd()` |
+| 列出所有書籍 | 依類別分組列出館藏書籍 | `Books.list_all()` |
+| 依類別查詢 | 列出指定類別的書籍 | `Books.query_type()` |
+| 依書號查詢 | 顯示指定書號的書籍資訊 | `Books.query_bn()` |
+| 新增書籍 | 設定書籍屬性，並自動產生書號 | `Books.add()` |
+| 刪除書籍 | 刪除指定書號的書籍 | `Books.delete()` |
+| 修改書籍 | 更新書籍狀態（借閱或歸還）及日期 | `Books.revise()` |
 
-* `login()`：登入驗證，需輸入正確的帳號與密碼，最多可嘗試 3 次。
-* `query_pwd()`：忘記密碼，提供學號驗證以提示密碼。
+### ii. 檔案結構
 
-### iii. `books.py`
+```text
+my-library
+├─ portal.py       # 主程式，作為系統入口並具備功能選單
+├─ admin.py        # 提供管理者帳號與密碼驗證相關功能
+├─ books.py        # 定義書籍物件
+├─ funs.py         # 實作書籍管理功能（新增、刪除、修改和查詢等）
+└─ library.json    # 儲存圖書館書籍資料
+```
 
-#### # 主要功能：
+### iii. 實作說明
 
-定義 Book 類別，並包含以下屬性：
+#### 1. 書籍屬性
 
-* `bn`（書號，由`funs.py`之`random_book_num()`隨機產生5位數之書號。）
-* `tl`（書名）
-* `typ`（書類型，`1`：文學小說；`2`：藝術設計；`3`：人文社科；`4`：自然科普；`5`：電腦資訊。）
-* `lang`（書語言，`1`：zh；`2`：en）
-* `stat`（書狀態，`1`：在館藏；`2`：已外借）
-* `b_date`（借書日期，格式化日期為`%Y-%m-%d(%a)`）
-* `r_date`（還書日期，格式化日期為`%Y-%m-%d(%a)`）
+`books.py` 定義 `Book` 類別，包含以下屬性：
 
-### iv. `funs.py`
+| 屬性 | 說明 | 內容 |
+|---|---|---|
+| `bn` | 書號 | 由 `random_book_num()` 隨機產生的 5 位數字 |
+| `tl` | 書名 | 使用者輸入的文字 |
+| `typ` | 書類型 | 文學小說、藝術設計、人文社科、自然科普、電腦資訊 |
+| `lang` | 書語言 | `zh`、`en` |
+| `stat` | 書狀態 | 在館藏、已外借 |
+| `b_date` | 借書日期 | 格式為 `%Y-%m-%d(%a)`，在館藏時為空字串 |
+| `r_date` | 還書日期 | 借書日期的 1 週後，格式同上，在館藏時為空字串 |
 
-書籍管理模組。
+#### 2. 書籍資料格式
 
-#### # 主要功能：
+`library.json` 以串列儲存所有書籍，每一本書是一個物件：
 
-1. `read_json` 和 `write_json`：從 JSON 檔案讀取與寫入書籍資料。
-2. `menu()`：顯示所有功能的選單。
-3. `list_all()`：列出館藏中的所有書籍。
-4. `query_type()`和`query_bn()`：各別依類別或書號查詢書籍。
-5. `add()`：新增書籍，新增一本書到館藏中並設定書籍屬性，同時自動生成隨機書號（`random_book_num()`）。
-6. `delete()`：根據書號刪除指定書籍。
-7. `revise()`：更新書籍狀態（例如：借閱或歸還）及日期。
-
-### v. `library.json`
-
-#### # 主要功能：
-
-書籍資料儲存之檔案，範例內容如下所示：
-
-```=JSON
+```json
 [
   {
     "bn": "56026",
@@ -75,57 +83,59 @@
     "stat": "已外借",
     "b_date": "2022-10-12(Wed)",
     "r_date": "2022-10-19(Wed)"
-  },
-  ...
+  }
 ]
 ```
 
-## III. 讀寫 JSON 檔案
+#### 3. 讀寫 JSON 檔案
 
-在專題中，使用 Python 的 json 模組來讀取和寫入用於儲存圖書館所有書籍資料的 JSON 檔案。
+建立 `Books` 物件時，會初始化用於儲存書籍資料的字典 `book_list`，並呼叫 `read_json()` 將 JSON 檔案的內容存入串列 `json_list`。`json_list` 中的每一個元素，都是一本以字典型態儲存的書。
 
-```=
-import json
-```
-
-首先，必須初始化用於儲存書籍資料的字典 `book_list`。接著，程式碼會呼叫 read_json() 方法，將 JSON 檔案的內容讀取並存入 list 型態的變數 `json_list`，`json_list` 中的每一個元素都是每一本以字典型態儲存的書。
-
-```=python
+```python
 def __init__(self):
-    self.book_list = {}    # 初始化儲存書籍的字典 book_list
-    self.json_list = self.read_json()    # 初始化儲存 json 檔案內容的串列
+    self.book_list = {}  # 初始化儲存書籍的字典 book_list
+    self.json_list = self.read_json()  # 初始化儲存 json 檔案內容的串列
 ```
 
-`read_json()` 方法從 library.json 讀取資料並回傳：
+`read_json()` 從 `library.json` 讀取資料並回傳：
 
-```=python
-def read_json(self):  # 初始化字典的時候，讀取 json 檔案內容並回傳
+```python
+def read_json(self):
     with open('library.json', 'r', encoding='utf-8') as f:  # 開啟並讀取 utf-8 編碼檔案
-    book_json = json.load(f)  # 將 json 檔案內容載入
+        book_json = json.load(f)  # 將 json 檔案內容載入
     return book_json
 ```
 
-`write_json()` 則使用 UTF-8編碼寫入 JSON 檔案。
+`write_json()` 使用 UTF-8 編碼寫入 `library.json`：
 
-```=python
+```python
 def write_json(self):
     with open('library.json', 'w', encoding='utf-8') as f:  # 開啟並寫入 utf-8 編碼檔案
-    # ensure_ascii = False: 讓 json 檔案中的中文正常顯示, indent = 2: json 檔案內容縮排2個字元
-    f.write(json.dumps(self.json_list, ensure_ascii = False, indent = 2))
+        # ensure_ascii = False: 讓 json 檔案中的中文正常顯示, indent = 2: json 檔案內容縮排 2 個字元
+        f.write(json.dumps(self.json_list, ensure_ascii = False, indent = 2))
 ```
 
-查詢書籍
-
 ## IV. 安裝與使用
-* 系統需求
-Python 3.6 或以上版本。
-* 安裝步驟
-    1. 下載專題所有檔案到本機。
-    2. 於 CMD 輸入以下指令執行程式：
-        ```=bash
-        python portal.py
-        ```
-* 操作說明
-    * 登入系統：使用管理者帳號與密碼。
-* 系統預設管理員帳號：
-    * 帳號／密碼：lucas／123456（若連續三次輸入錯誤帳號或密碼，系統將強制退出至選單）。
+
+### i. 系統需求
+
+* Python 3.6 或以上版本。
+
+### ii. 安裝與執行
+
+1. 下載此專案，並進入專案資料夾。
+2. 執行程式：
+
+    ```bash
+    python portal.py
+    ```
+
+### iii. 操作說明
+
+1. 在首頁輸入 `1` 登入，或輸入 `2` 查詢密碼。輸入其他內容會結束程式。
+2. 使用預設的管理員帳號登入：
+    * 帳號：`lucas`
+    * 密碼：`123456`
+3. 依照選單輸入功能編號，輸入 `0` 登出。
+
+若連續三次輸入錯誤的帳號或密碼，系統會結束程式。
